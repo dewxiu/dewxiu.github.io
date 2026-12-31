@@ -3,9 +3,8 @@
  */
 window.CALLME_CONFIG = {
   brand: "Call Me",
-  badge: "电子名片",
   defaultTitle: "欢迎使用",
-  defaultContent: "生成专属联系码，贴于车上、门上或名片上，扫码即可查看信息、一键拨号。",
+  defaultContent: "生成专属联系码，扫码即可查看信息、一键拨号。纯本地生成，无需服务端，数据安全不上传，打印二维码可永久使用。因本地生成也就无法动态修改手机号及内容描述，适合长期一码使用的场景。",
   defaultCaption: "请扫码联系",
   footer: `©2022-${new Date().getFullYear()} Call Me · By @Hailen`,
   wechat: {
@@ -18,9 +17,9 @@ window.CALLME_CONFIG = {
   description: [
     "扫码拨号，一步到位",
     "文案署名，自由定制",
-    "电子名片，一码多用",
-    "打印张贴，场景百搭",
-    "内容仅写入二维码，不收集个人信息",
+    "一码成型，不可修改",
+    "无限生成，随用随打",
+    "内容仅用于生成二维码，不收集个人信息",
   ],
   qr: {
     width: 400,

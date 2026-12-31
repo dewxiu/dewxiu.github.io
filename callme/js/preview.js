@@ -43,16 +43,18 @@
     document.querySelector("#create-own").textContent = config.labels.createOwn;
 
     const data = readData();
+    const badge = $("#contact-badge");
     const invalid = !data || !(data.title || data.content || data.tel);
     if (invalid) {
-      $("#contact-badge").textContent = config.badge;
+      badge.hidden = true;
       $("#contact-title").textContent = config.labels.previewInvalidTitle;
       $("#contact-content").textContent = config.labels.previewInvalidText;
       $("#contact-time").hidden = true;
       return;
     }
 
-    $("#contact-badge").textContent = data.codeName || config.badge;
+    badge.textContent = data.codeName || "";
+    badge.hidden = !data.codeName;
     $("#contact-title").textContent = data.title || config.defaultTitle;
     $("#contact-content").textContent = data.content || config.defaultContent;
 

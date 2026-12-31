@@ -131,8 +131,8 @@ select {
 }
 
 .title {
-  margin: 0 0 10px;
-  font-size: 32px;
+  margin: 0 0 8px;
+  font-size: 24px;
   line-height: 1.25;
   letter-spacing: 0.2px;
 }
@@ -434,7 +434,7 @@ select {
   flex-direction: column;
   width: min(920px, 100%);
   max-height: min(92vh, 900px);
-  padding: 22px;
+  padding: 22px 12px 22px 22px;
   overflow: hidden;
   background: #fff;
   border-radius: 24px;
@@ -491,6 +491,7 @@ select {
   align-items: start;
   min-height: 0;
   overflow: auto;
+  padding-right: 10px;
   overscroll-behavior: contain;
 }
 
@@ -768,7 +769,7 @@ select {
   }
 
   .title {
-    font-size: 28px;
+    font-size: 22px;
   }
 
   .preview-title {
@@ -776,7 +777,7 @@ select {
   }
 
   .modal {
-    padding: 18px;
+    padding: 18px 8px 18px 18px;
   }
 
   .modal-body {
@@ -794,7 +795,7 @@ select {
 
 @media (max-width: 480px) {
   .title {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .form-actions {
