@@ -230,7 +230,8 @@
         correctLevel: QRCode.CorrectLevel.H
       });
     } catch (error) {
-      toast("内容过长，请精简后再试");
+      const message = String(error && error.message ? error.message : error);
+      toast(/too long|overflow/i.test(message) ? "内容过长，请精简后再试" : "生成失败，请重试");
       return false;
     }
 
