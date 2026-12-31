@@ -18,6 +18,11 @@
   display: none !important;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html,
 body {
   margin: 0;
@@ -120,7 +125,7 @@ select {
 
 .title {
   margin: 0 0 10px;
-  font-size: clamp(24px, 6vw, 32px);
+  font-size: 32px;
   line-height: 1.25;
   letter-spacing: 0.2px;
 }
@@ -173,7 +178,7 @@ select {
 .preview-title {
   margin: 0 0 22px;
   color: #101828;
-  font-size: clamp(28px, 7vw, 36px);
+  font-size: 36px;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0.5px;
@@ -750,6 +755,14 @@ select {
 }
 
 @media (max-width: 760px) {
+  .title {
+    font-size: 28px;
+  }
+
+  .preview-title {
+    font-size: 32px;
+  }
+
   .modal {
     padding: 18px;
   }
@@ -768,6 +781,10 @@ select {
 }
 
 @media (max-width: 480px) {
+  .title {
+    font-size: 24px;
+  }
+
   .form-actions {
     padding-left: 0;
   }
