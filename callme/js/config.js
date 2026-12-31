@@ -45,7 +45,7 @@ window.CALLME_CONFIG = {
     dial: "拨号",
     createOwn: "去生成我的二维码",
     qrTip: "长按二维码保存",
-    qrEmpty: "填写信息后生成~",
+    qrEmpty: "暂无结果~",
     featuresTitle: "功能及用途",
     previewInvalidTitle: "二维码内容无法解析",
     previewInvalidText: "请重新生成二维码后再试",
