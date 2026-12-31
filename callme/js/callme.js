@@ -191,6 +191,24 @@
 
   // ==================== 二维码 ====================
 
+  let logoPromise = null;
+
+  function loadLogo() {
+    const { logoSvg } = config.qr;
+    if (!logoSvg) return Promise.resolve(null);
+    // 转成 data URL 再绘制，避免外部图片污染 canvas 导致 toDataURL 报错
+    const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg)}`;
+    if (!logoPromise) {
+      logoPromise = new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => resolve(null);
+        image.src = src;
+      });
+    }
+    return logoPromise;
+  }
+
   function buildQrText(values) {
     const payload = config.fields.map((field) => values[field.key] || "");
     const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(payload));
@@ -198,7 +216,7 @@
     return `${previewUrl}#${compressed}`;
   }
 
-  function generateQr(values) {
+  async function generateQr(values) {
     const text = buildQrText(values);
     codeUrlText = text;
     const holder = document.createElement("div");
@@ -209,7 +227,7 @@
         height: 400,
         colorDark: "#111827",
         colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
+        correctLevel: QRCode.CorrectLevel.H
       });
     } catch (error) {
       toast("内容过长，请精简后再试");
@@ -222,7 +240,7 @@
       return false;
     }
 
-    const { width, padding, captionHeight, captionSize } = config.qr;
+    const { width, padding, captionHeight, captionSize, logoRatio = 0.18 } = config.qr;
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = width + captionHeight;
@@ -230,6 +248,28 @@
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(source, padding, padding, width - padding * 2, width - padding * 2);
+
+    // 二维码正中叠加白底圆角 logo
+    const logo = await loadLogo();
+    if (logo) {
+      const qrSize = width - padding * 2;
+      const logoSize = Math.round(qrSize * logoRatio);
+      const plateSize = Math.round(logoSize * 1.15);
+      const center = width / 2;
+      const plateX = center - plateSize / 2;
+      const plateY = center - plateSize / 2;
+      const radius = Math.round(plateSize * 0.18);
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(plateX, plateY, plateSize, plateSize, radius);
+      } else {
+        ctx.rect(plateX, plateY, plateSize, plateSize);
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.drawImage(logo, center - logoSize / 2, center - logoSize / 2, logoSize, logoSize);
+    }
+
     ctx.fillStyle = "#111827";
     ctx.font = `600 ${captionSize}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
     ctx.textAlign = "center";
@@ -264,12 +304,12 @@
   // ==================== 事件 ====================
 
   const form = $("#callme-form");
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const values = readValues();
     if (!validate(values)) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
-    if (generateQr(values)) toast("二维码已生成");
+    if (await generateQr(values)) toast("二维码已生成");
   });
 
   form.addEventListener("click", (event) => {
