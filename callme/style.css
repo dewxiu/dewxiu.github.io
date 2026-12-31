@@ -239,7 +239,7 @@ select {
   gap: 30px;
   align-items: center;
   width: min(100%, 360px);
-  margin-top: auto;
+  margin: auto auto 50px;
   padding: 0;
   background: none;
   border: 0;
@@ -264,7 +264,7 @@ select {
   padding: 4px 2px;
   margin: 0;
   color: var(--primary-dark);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
   text-decoration: none;
   background: transparent;
