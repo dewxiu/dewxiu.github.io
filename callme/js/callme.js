@@ -8,6 +8,7 @@
   const isWeChat = /micromessenger/i.test(navigator.userAgent);
   let codeDataUrl = "";
   let codeUrlText = "";
+  let logoDataUrl = "";
   let toastTimer = 0;
 
   /** 参数为 hidden/none 时隐藏对应区块，其余一律显示 */
@@ -127,6 +128,7 @@
 
   function renderForm() {
     const saved = loadSaved();
+    logoDataUrl = saved.logo || "";
     const form = $("#callme-form");
     form.innerHTML =
       config.fields
@@ -138,14 +140,97 @@
           </div>`
         )
         .join("") +
+      `<div class="field field-logo">
+        <label class="field-label">${escapeHtml(config.labels.logo)}</label>
+        <div class="logo-field">
+          <span class="logo-thumb"><img id="logo-preview" alt="" /></span>
+          <div class="logo-actions">
+            <label class="btn btn-ghost btn-sm" for="logo-input">${escapeHtml(config.labels.logoSelect)}</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="logo-remove-btn" hidden>${escapeHtml(config.labels.logoRemove)}</button>
+          </div>
+          <input type="file" id="logo-input" class="logo-file-input" accept="image/*" />
+        </div>
+        <span class="field-error" data-error="logo"></span>
+      </div>` +
       `<div class="form-actions">
         <button type="submit" class="btn btn-primary">${escapeHtml(config.labels.submit)}</button>
         <button type="button" class="btn btn-ghost" id="reset">${escapeHtml(config.labels.reset)}</button>
         <button type="button" class="btn btn-ghost" id="example">${escapeHtml(config.labels.example)}</button>
       </div>`;
     form.querySelectorAll("input, textarea, select").forEach((control) => {
+      if (control.type === "file") return;
       control.addEventListener("input", () => setFieldError(control.id, ""));
     });
+    bindLogoField();
+  }
+
+  function defaultLogoSrc() {
+    const { logoSvg } = config.qr;
+    return logoSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg)}` : "";
+  }
+
+  function updateLogoPreview() {
+    const preview = $("#logo-preview");
+    if (!preview) return;
+    preview.src = logoDataUrl || defaultLogoSrc();
+    const removeBtn = $("#logo-remove-btn");
+    if (removeBtn) removeBtn.hidden = !logoDataUrl;
+  }
+
+  function readLogoFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("read failed"));
+      reader.onload = () => {
+        const image = new Image();
+        image.onerror = () => reject(new Error("decode failed"));
+        image.onload = () => {
+          const max = 256;
+          const scale = Math.min(max / image.naturalWidth, max / image.naturalHeight, 1);
+          const width = Math.max(1, Math.round(image.naturalWidth * scale));
+          const height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext("2d").drawImage(image, 0, 0, width, height);
+          try {
+            resolve(canvas.toDataURL("image/png"));
+          } catch (error) {
+            reject(error);
+          }
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function bindLogoField() {
+    const input = $("#logo-input");
+    const removeBtn = $("#logo-remove-btn");
+    if (!input || !removeBtn) return;
+
+    input.addEventListener("change", async () => {
+      const file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      if (!/^image\//.test(file.type)) {
+        toast(config.labels.logoInvalid);
+        return;
+      }
+      try {
+        logoDataUrl = await readLogoFile(file);
+        updateLogoPreview();
+      } catch (error) {
+        toast(config.labels.logoFailed);
+      }
+    });
+
+    removeBtn.addEventListener("click", () => {
+      logoDataUrl = "";
+      updateLogoPreview();
+    });
+    updateLogoPreview();
   }
 
   function setFieldError(key, message) {
@@ -161,6 +246,7 @@
       const control = document.getElementById(field.key);
       values[field.key] = control ? control.value.trim() : "";
     });
+    values.logo = logoDataUrl || "";
     return values;
   }
 
@@ -191,22 +277,30 @@
 
   // ==================== 二维码 ====================
 
-  let logoPromise = null;
+  const logoImageCache = new Map();
 
-  function loadLogo() {
-    const { logoSvg } = config.qr;
-    if (!logoSvg) return Promise.resolve(null);
-    // 转成 data URL 再绘制，避免外部图片污染 canvas 导致 toDataURL 报错
-    const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg)}`;
-    if (!logoPromise) {
-      logoPromise = new Promise((resolve) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => resolve(null);
-        image.src = src;
-      });
+  function loadLogoImage(src) {
+    if (!src) return Promise.resolve(null);
+    if (!logoImageCache.has(src)) {
+      logoImageCache.set(
+        src,
+        new Promise((resolve) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => resolve(null);
+          image.src = src;
+        })
+      );
     }
-    return logoPromise;
+    return logoImageCache.get(src);
+  }
+
+  function loadLogo(customSrc) {
+    // 自定义图片来自 data URL（本地生成），不会污染 canvas；加载失败时回退默认图标
+    if (customSrc) {
+      return loadLogoImage(customSrc).then((image) => image || loadLogoImage(defaultLogoSrc()));
+    }
+    return loadLogoImage(defaultLogoSrc());
   }
 
   function buildQrText(values) {
@@ -251,7 +345,7 @@
     ctx.drawImage(source, padding, padding, width - padding * 2, width - padding * 2);
 
     // 二维码正中叠加白底圆角 logo
-    const logo = await loadLogo();
+    const logo = await loadLogo(values.logo);
     if (logo) {
       const qrSize = width - padding * 2;
       const logoSize = Math.round(qrSize * logoRatio);
@@ -268,7 +362,13 @@
       }
       ctx.fillStyle = "#ffffff";
       ctx.fill();
-      ctx.drawImage(logo, center - logoSize / 2, center - logoSize / 2, logoSize, logoSize);
+      // 自定义图片可能不是正方形，等比缩放居中，避免变形
+      const naturalWidth = logo.naturalWidth || logoSize;
+      const naturalHeight = logo.naturalHeight || logoSize;
+      const fit = Math.min(logoSize / naturalWidth, logoSize / naturalHeight);
+      const drawWidth = Math.max(1, Math.round(naturalWidth * fit));
+      const drawHeight = Math.max(1, Math.round(naturalHeight * fit));
+      ctx.drawImage(logo, center - drawWidth / 2, center - drawHeight / 2, drawWidth, drawHeight);
     }
 
     ctx.fillStyle = "#111827";

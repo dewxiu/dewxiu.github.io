@@ -4,7 +4,7 @@
 window.CALLME_CONFIG = {
   brand: "Call Me",
   defaultTitle: "欢迎使用",
-  defaultContent: "生成专属联系码，扫码即可查看信息、一键拨号。纯本地生成，无需服务端，数据安全不上传，打印二维码可永久使用。因本地生成也就无法动态修改手机号及内容描述，适合长期一码使用的场景。",
+  defaultContent: "生成专属联系码，扫码即可查看信息、一键拨号。纯本地生成，无需服务端，数据安全不上传，打印二维码可永久使用。\n因本地生成也就无法动态修改手机号及内容描述，适合长期一码使用的场景。",
   defaultCaption: "请扫码联系",
   footer: `©2022-${new Date().getFullYear()} Call Me · By @Hailen`,
   wechat: {
@@ -49,6 +49,11 @@ window.CALLME_CONFIG = {
     featuresTitle: "功能及用途",
     previewInvalidTitle: "二维码内容无法解析",
     previewInvalidText: "请重新生成二维码后再试",
+    logo: "Logo图标",
+    logoSelect: "选择",
+    logoRemove: "移除",
+    logoInvalid: "请选择图片文件",
+    logoFailed: "图片处理失败，请重试",
   },
   example: {
     tel: "18888888888",

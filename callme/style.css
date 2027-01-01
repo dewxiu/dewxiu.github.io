@@ -563,6 +563,66 @@ select {
   display: none;
 }
 
+.field-logo .field-label {
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.logo-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.logo-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.logo-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.logo-actions .btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+
+/* 文件选择框：不用 display:none，避免 iOS Safari / 微信内置浏览器无法唤起选择器 */
+.field .logo-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .form-actions {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
